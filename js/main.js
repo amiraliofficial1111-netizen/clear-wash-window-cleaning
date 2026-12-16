@@ -25,10 +25,10 @@ const icons={
 const icon=(name)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[name]||icons.sparkles)+'</svg>';
 function paintIcons(){document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));}
 function linkQuote(){const path=location.pathname.replace(/\/index\.html$/,'/');return path==='/'?'#quote':'/contact#quote'}
-const cardHTML=s=>'<article class="service-card"><a href="/'+s.slug+'" tabindex="-1" aria-hidden="true"><img src="'+assetUrl(s.image)+'" alt="Illustrative '+s.title.toLowerCase()+'" loading="lazy"></a><div class="service-card-content"><h3>'+s.title+'</h3><p>'+s.description+'</p><a class="card-link" href="/'+s.slug+'" aria-label="Learn more about '+s.title+'">Learn More</a></div></article>';
+const cardHTML=s=>'<article class="service-card"><a href="/'+s.slug+'" tabindex="-1" aria-hidden="true"><img src="'+assetUrl(s.image)+'" alt="Illustrative '+s.title.toLowerCase()+'" loading="lazy" decoding="async"></a><div class="service-card-content"><h3>'+s.title+'</h3><p>'+s.description+'</p><a class="card-link" href="/'+s.slug+'" aria-label="Learn more about '+s.title+'">Learn More</a></div></article>';
 const serviceCards=document.getElementById('serviceCards'); if(serviceCards)serviceCards.innerHTML=services.map(cardHTML).join('');
 const galleryItems=[['hero-house.jpg','Residential property'],['cleaner.jpg','Window glass cleaning'],['commercial.jpg','Commercial glass'],['interior.jpg','Clear interior windows'],['exterior.jpg','Exterior window care'],['tracks.jpg','Window frame detailing']];
-const gallery=document.getElementById('gallery');if(gallery)gallery.innerHTML=galleryItems.map(([img,label])=>'<button type="button" class="gallery-item" data-image="'+img+'" data-caption="'+label+' — illustrative imagery"><img src="'+assetUrl(img)+'" alt="'+label+'" loading="lazy"><span class="gallery-caption">'+label+'</span></button>').join('');
+const gallery=document.getElementById('gallery');if(gallery)gallery.innerHTML=galleryItems.map(([img,label])=>'<button type="button" class="gallery-item" data-image="'+img+'" data-caption="'+label+' — illustrative imagery"><img src="'+assetUrl(img)+'" alt="'+label+'" loading="lazy" decoding="async"><span class="gallery-caption">'+label+'</span></button>').join('');
 const faqs=[
  ['How much does professional window cleaning cost?','Pricing depends on the property, window quantity, access and the service required. Request a quote for your specific needs; rates are not listed until confirmed.'],
  ['Do you clean both interior and exterior windows?','Interior and exterior options are shown in the proposed services. Please confirm which services are needed when you request your quote.'],
@@ -66,21 +66,9 @@ const lightbox=document.getElementById('lightbox');if(lightbox){gallery?.addEven
 const legal=document.getElementById('legalDialog');if(legal){document.querySelectorAll('[data-legal]').forEach(b=>b.onclick=()=>{const privacy=b.dataset.legal==='privacy';legal.querySelector('h2').textContent=privacy?'Privacy Policy — Design Preview':'Terms & Conditions — Design Preview';legal.querySelector('p').textContent=privacy?'This design preview does not transmit or store quote form submissions. Quote drafts are downloaded to your device. The business’s approved privacy policy and contact details must be provided before public launch.':'This website is a design preview with illustrative imagery and proposed service categories. Actual service availability, pricing, and terms must be confirmed with the business before public launch.';legal.showModal()});legal.querySelector('.dialog-close').onclick=()=>legal.close();legal.addEventListener('click',e=>{if(e.target===legal)legal.close()})}
 paintIcons();
 setupMotion();
-setupReadMore();
 setupMousePhotos();
+setupBubbles();
 
-}
-function setupReadMore(){
- const btn=document.getElementById('readMore');
- const panel=document.getElementById('aboutStory');
- if(!btn||!panel)return;
- btn.addEventListener('click',()=>{
-  const open=panel.classList.toggle('is-open');
-  btn.setAttribute('aria-expanded',String(open));
-  if(!open)return;
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  panel.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
- });
 }
 function setupMousePhotos(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -94,6 +82,65 @@ function setupMousePhotos(){
    img.style.transform=`scale(1.12) translate(${(-x*18).toFixed(1)}px, ${(-y*14).toFixed(1)}px)`;
   });
   frame.addEventListener('mouseleave',()=>{img.style.transform='';});
+ });
+}
+function setupBubbles(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const layer=document.createElement('div');
+ layer.className='bubbles';
+ layer.setAttribute('aria-hidden','true');
+ document.body.append(layer);
+ const bubbles=[];
+ let lastX=0,lastY=0,px=-9999,py=-9999,running=false,raf=0;
+ const blast=b=>{
+  if(b.popping)return;
+  b.popping=true;
+  b.el.remove();
+  const node=document.createElement('span');
+  node.className='bubble-blast';
+  node.style.transform=`translate(${(b.x+b.size/2).toFixed(1)}px,${(b.y+b.size/2).toFixed(1)}px)`;
+  node.innerHTML='<i class="flash"></i><i class="ring"></i>'+[0,45,90,135,180,225,270,315].map(deg=>{
+   const rad=deg*Math.PI/180,dist=22+Math.random()*18;
+   return `<i class="spark" style="--dx:${Math.cos(rad)*dist}px;--dy:${Math.sin(rad)*dist}px"></i>`;
+  }).join('');
+  layer.append(node);
+  setTimeout(()=>node.remove(),640);
+ };
+ const spawn=(x,y)=>{
+  const el=document.createElement('span');
+  el.className='bubble';
+  const size=16+Math.random()*28;
+  el.style.width=el.style.height=size+'px';
+  layer.append(el);
+  bubbles.push({el,x:x-size/2,y:y-size/2,size,vx:(Math.random()-.5)*0.55,vy:-0.28-Math.random()*0.7,phase:Math.random()*6,born:performance.now(),life:2400+Math.random()*1400,popping:false});
+  if(!running){running=true;raf=requestAnimationFrame(frame);}
+ };
+ const frame=now=>{
+  for(let i=bubbles.length-1;i>=0;i--){
+   const b=bubbles[i];
+   if(b.popping){bubbles.splice(i,1);continue;}
+   const age=now-b.born;
+   if(age>b.life){b.el.remove();bubbles.splice(i,1);continue;}
+   b.x+=b.vx+Math.sin(now/700+b.phase)*0.3;
+   b.y+=b.vy;
+   const cx=b.x+b.size/2,cy=b.y+b.size/2;
+   if(age>900&&Math.hypot(cx-px,cy-py)<=b.size/2+6){blast(b);bubbles.splice(i,1);continue;}
+   b.el.style.opacity=String(age>b.life-450?Math.max(0,(b.life-age)/450):1);
+   b.el.style.transform=`translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px)`;
+  }
+  if(bubbles.length)raf=requestAnimationFrame(frame);
+  else running=false;
+ };
+ addEventListener('pointermove',e=>{
+  px=e.clientX;py=e.clientY;
+  const dx=e.clientX-lastX,dy=e.clientY-lastY;
+  if(dx*dx+dy*dy<72*72)return;
+  lastX=e.clientX;lastY=e.clientY;
+  spawn(e.clientX,e.clientY);
+ },{passive:true});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){running=false;cancelAnimationFrame(raf);}
+  else if(bubbles.length){running=true;raf=requestAnimationFrame(frame);}
  });
 }
 function setupMotion(){

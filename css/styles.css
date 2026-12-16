@@ -9,7 +9,11 @@
 .story-photo figcaption{margin-top:12px;color:var(--royal);font-size:14px;font-weight:750}
 .story-photos{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .story-photos .story-photo img{height:340px}
-.story-close{max-width:860px}
+.story-close{max-width:none}
+.story-close-grid{display:grid;grid-template-columns:1fr 1fr;gap:68px;align-items:stretch}
+.story-close .story-line{margin:0 0 16px;max-width:none}
+.story-side-photo{height:auto;min-height:0;align-self:stretch;border-radius:10px}
+.story-side-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;transform:scale(1.08);transition:transform .4s ease-out}
 .story-cities{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 28px;padding:0;list-style:none}
 .story-cities li{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:750;color:var(--deep)}
 .story-line{font-size:clamp(28px,3vw,42px);max-width:16em}
@@ -81,14 +85,23 @@ dialog[open]::backdrop{opacity:1}
 .navbar nav .nav-menu-cta{display:flex;margin:6px 4px 2px;min-height:42px;padding:10px 12px;font-size:14px;border-radius:8px;background:var(--red);color:#fff;justify-content:center}
 .navbar nav .nav-menu-cta:hover{background:#c8151d;color:#fff}
 }
-.story-reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s ease}
-.story-reveal.is-open{grid-template-rows:1fr}
-.story-reveal-inner{overflow:hidden;min-height:0}
 .mouse-frame{position:relative;overflow:hidden;border-radius:8px}
 .inner-hero .mouse-frame{height:340px}
-.inner-hero .mouse-frame img,.story-photo .mouse-frame img{width:100%;height:100%;border-radius:0;transform:scale(1.08);transition:transform .4s ease-out}
+.inner-hero .mouse-frame img,.inner-hero .mouse-frame video,.story-photo .mouse-frame img{width:100%;height:100%;border-radius:0;object-fit:cover;transform:scale(1.08);transition:transform .4s ease-out}
 .story-photo .mouse-frame{height:440px;border-radius:10px}
 .story-photos .story-photo .mouse-frame{height:340px}
-@media(max-width:730px){.inner-hero .mouse-frame{height:260px}.story-photo .mouse-frame,.story-photos .story-photo .mouse-frame{height:240px}}
+@media(max-width:730px){.inner-hero .mouse-frame{height:260px}.story-photo .mouse-frame,.story-photos .story-photo .mouse-frame{height:240px}.story-close-grid{grid-template-columns:1fr;gap:24px}.story-side-photo{height:320px}}
 @media(min-width:1400px){.inner-hero .mouse-frame{height:400px}}
-@media(prefers-reduced-motion:reduce){.story-reveal{transition:none}.mouse-frame img{transform:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.mouse-frame img,.mouse-frame video{transform:none;transition:none}}
+.section{content-visibility:auto;contain-intrinsic-size:auto 720px}
+.bubbles{position:fixed;inset:0;z-index:140;overflow:hidden;pointer-events:none}
+.bubble{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;border:1.5px solid #7ec8f8;background:radial-gradient(circle at 32% 28%,#fff 0%,#f7fcff 38%,#e7f6ff 68%,#d4efff 100%);box-shadow:inset -6px -8px 16px #b9e4ff88,inset 4px 5px 10px #fff,0 10px 18px #9fd4ff24}
+.bubble-blast{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.bubble-blast .flash,.bubble-blast .ring,.bubble-blast .spark{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none}
+.bubble-blast .flash{width:34px;height:34px;margin:-17px;background:radial-gradient(circle,#fff 0%,#f3fcff 28%,#9be6ff66 55%,transparent 72%);animation:bubble-flash .45s ease-out forwards}
+.bubble-blast .ring{width:26px;height:26px;margin:-13px;border:2px solid #fff;box-shadow:0 0 10px #fff,0 0 22px #6ad8ff;animation:bubble-ring .55s ease-out forwards}
+.bubble-blast .spark{width:7px;height:7px;margin:-3px;background:#fff;box-shadow:0 0 8px #fff,0 0 16px #49d0ff;animation:bubble-spark .62s ease-out forwards}
+@keyframes bubble-flash{0%{transform:scale(.35);opacity:1}100%{transform:scale(2.4);opacity:0}}
+@keyframes bubble-ring{to{transform:scale(3.6);opacity:0}}
+@keyframes bubble-spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bubbles{display:none}}
